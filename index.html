@@ -1,10 +1,223 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <title>Sitem</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DarkSyntax — Belalı Mahalle</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f1117;
+      color: #f3f4f6;
+      line-height: 1.5;
+    }
+    header {
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      background: linear-gradient(180deg, #1a1e2e 0%, #0f1117 100%);
+      border-bottom: 1px solid #262b3d;
+    }
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2.2rem;
+      letter-spacing: 0.5px;
+    }
+    header p {
+      margin: 0 auto 1.25rem;
+      max-width: 600px;
+      color: #9ca3af;
+      font-size: 1rem;
+    }
+    .channel-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 0.65rem 1.4rem;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+    .channel-btn:hover {
+      background: #dc2626;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3.5rem;
+    }
+    .section-title {
+      margin: 0 0 1.25rem;
+      font-size: 1.35rem;
+      border-left: 4px solid #ef4444;
+      padding-left: 0.75rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .card {
+      background: #171a24;
+      border: 1px solid #262b3d;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #ef4444;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+    .card-body {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      flex: 1;
+    }
+    .badge {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.15);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #f9fafb;
+    }
+    .card-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+    .watch-btn {
+      margin-top: auto;
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: #262b3d;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .watch-btn:hover {
+      background: #ef4444;
+    }
+    .chars {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 0.75rem;
+    }
+    .char {
+      background: #171a24;
+      border: 1px solid #262b3d;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.92rem;
+    }
+    .char strong {
+      display: block;
+      color: #f9fafb;
+    }
+    .char span {
+      color: #9ca3af;
+      font-size: 0.84rem;
+    }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: #6b7280;
+      font-size: 0.88rem;
+      border-top: 1px solid #262b3d;
+    }
+  </style>
 </head>
 <body>
-  <h1>Merhaba, site yayında!</h1>
+  <header>
+    <h1>DarkSyntax</h1>
+    <p>Belalı Mahalle animasyon serisi ve en yeni bölümler. API anahtarı olmadan, hızlı ve sade.</p>
+    <a class="channel-btn" href="https://www.youtube.com/watch?v=w441QVk7rug" target="_blank" rel="noopener">
+      Son Bölümü İzle
+    </a>
+  </header>
+
+  <main class="container">
+    <h2 class="section-title">Bölümler</h2>
+    <div id="video-list" class="grid"></div>
+
+    <h2 class="section-title">Belalı Mahalle Karakterleri</h2>
+    <div class="chars">
+      <div class="char"><strong>😎 Kotan</strong><span>Mafya Babası</span></div>
+      <div class="char"><strong>🩺 Muammer</strong><span>Doktor</span></div>
+      <div class="char"><strong>👮🏿 Seyit</strong><span>Polis</span></div>
+      <div class="char"><strong>🏪 Efe</strong><span>Bakkalcı</span></div>
+      <div class="char"><strong>🦁 Alperen</strong><span>Hayvanat Bahçesi Müdürü</span></div>
+      <div class="char"><strong>🔧 Ahmad</strong><span>Tabelacı</span></div>
+      <div class="char"><strong>🍺 Akdeniz</strong><span>Tekelci</span></div>
+      <div class="char"><strong>🎤 Delikanlı</strong><span>Yayıncı ve Haberci</span></div>
+      <div class="char"><strong>🏗️ Esad</strong><span>Dolandırıcı Müteahhit</span></div>
+      <div class="char"><strong>💪 Eyüp</strong><span>Kozmik Dev</span></div>
+      <div class="char"><strong>⚡ Yasir</strong><span>Kozmik Gezgin</span></div>
+    </div>
+  </main>
+
+  <footer>
+    © 2026 DarkSyntax — Tüm yapımlar kurgusaldır ve mizah amacıyla hazırlanmıştır.
+  </footer>
+
+  <script>
+    // Yeni video yüklediğinde bu listenin EN ÜSTÜNE yeni bir blok eklemen yeterli:
+    const videolar = [
+      {
+        id: "w441QVk7rug",
+        etiket: "1. Bölüm",
+        baslik: "Kotan Baba’ya Ev Diye Penguen Havuzu Sattılar! 😂 | Belalı Mahalle 1. Bölüm",
+        aciklama: "Müteahhit Esad lüks rezidans diye hayvanat bahçesini üç farklı kişiye satınca mahalle karışıyor!"
+      }
+      // Örnek yeni video ekleme:
+      // ,{
+      //   id: "YOUTUBE_VIDEO_ID",
+      //   etiket: "2. Bölüm",
+      //   baslik: "Efe’yi Dükkânla Birlikte Sattılar!",
+      //   aciklama: "Yeni bölüm açıklaması buraya."
+      // }
+    ];
+
+    const listEl = document.getElementById("video-list");
+
+    listEl.innerHTML = videolar.map(v => `
+      <article class="card">
+        <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.baslik}" loading="lazy" />
+        <div class="card-body">
+          <span class="badge">${v.etiket}</span>
+          <h3 class="card-title">${v.baslik}</h3>
+          <p class="card-desc">${v.aciklama}</p>
+          <a class="watch-btn" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">
+            YouTube'da İzle
+          </a>
+        </div>
+      </article>
+    `).join("");
+  </script>
 </body>
 </html>
