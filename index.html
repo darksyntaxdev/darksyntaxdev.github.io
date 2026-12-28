@@ -3,221 +3,2071 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DarkSyntax — Belalı Mahalle</title>
+  <title>DarkSyntax — Belalı Mahalle Evreni</title>
+  <meta name="description" content="DarkSyntax YouTube kanalı ve Belalı Mahalle animasyon serisi resmi web sitesi." />
   <style>
-    * {
+    /* =====================================================================
+       1. TEMEL DEĞİŞKENLER VE SIFIRLAMA
+       ===================================================================== */
+    :root {
+      --bg-dark: #07080d;
+      --bg-panel: #10131e;
+      --bg-card: #151928;
+      --bg-card-hover: #1b2034;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(239, 68, 68, 0.55);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #ef4444;
+      --accent-2: #f97316;
+      --accent-3: #3b82f6;
+      --accent-glow: rgba(239, 68, 68, 0.35);
+      --gold: #f59e0b;
+      --success: #10b981;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --nav-height: 76px;
+    }
+
+    body.light-theme {
+      --bg-dark: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --border-color: rgba(15, 23, 42, 0.12);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    *, *::before, *::after {
       box-sizing: border-box;
-    }
-    body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0f1117;
-      color: #f3f4f6;
-      line-height: 1.5;
+      padding: 0;
     }
-    header {
-      padding: 2.5rem 1.5rem;
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    body.loading {
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* =====================================================================
+       2. ÖZEL KAYDIRMA ÇUBUĞU VE İLERLEME BARI
+       ===================================================================== */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+    }
+
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
+      z-index: 9998;
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.08s linear;
+    }
+
+    /* =====================================================================
+       3. ÖZEL İMLEÇ (CUSTOM CURSOR)
+       ===================================================================== */
+    .cursor-dot,
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9997;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .cursor-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+
+    .cursor-ring {
+      width: 38px;
+      height: 38px;
+      border: 1.5px solid rgba(239, 68, 68, 0.55);
+      transition: width 0.25s ease, height 0.25s ease, border-color 0.25s ease, opacity 0.3s ease;
+    }
+
+    .cursor-ring.hovered {
+      width: 58px;
+      height: 58px;
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    @media (hover: none), (max-width: 900px) {
+      .cursor-dot, .cursor-ring {
+        display: none !important;
+      }
+    }
+
+    /* =====================================================================
+       4. SİNEMATİK ANİMASYONLU GİRİŞ EKRANI (PRELOADER)
+       ===================================================================== */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      background: #05060a;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.8s cubic-bezier(0.77, 0, 0.175, 1),
+                  transform 0.9s cubic-bezier(0.77, 0, 0.175, 1),
+                  visibility 0.8s ease;
+    }
+
+    #intro-overlay.hide {
+      opacity: 0;
+      transform: scale(1.08);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-grid-bg {
+      position: absolute;
+      inset: -50%;
+      background-image:
+        linear-gradient(rgba(239, 68, 68, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(239, 68, 68, 0.09) 1px, transparent 1px);
+      background-size: 60px 60px;
+      transform: perspective(500px) rotateX(60deg);
+      animation: gridMove 8s linear infinite;
+      opacity: 0.45;
+    }
+
+    @keyframes gridMove {
+      0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+      100% { transform: perspective(500px) rotateX(60deg) translateY(60px); }
+    }
+
+    .intro-orb {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.35), rgba(249, 115, 22, 0.12) 45%, transparent 70%);
+      filter: blur(40px);
+      animation: orbPulse 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes orbPulse {
+      from { transform: scale(0.85); opacity: 0.6; }
+      to { transform: scale(1.25); opacity: 1; }
+    }
+
+    .intro-content {
+      position: relative;
+      z-index: 2;
       text-align: center;
-      background: linear-gradient(180deg, #1a1e2e 0%, #0f1117 100%);
-      border-bottom: 1px solid #262b3d;
+      padding: 2rem;
     }
-    header h1 {
-      margin: 0 0 0.5rem;
-      font-size: 2.2rem;
-      letter-spacing: 0.5px;
+
+    .intro-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(-20px);
+      animation: fadeSlideDown 0.7s ease forwards 0.2s;
     }
-    header p {
-      margin: 0 auto 1.25rem;
-      max-width: 600px;
-      color: #9ca3af;
+
+    .intro-logo {
+      font-size: clamp(2.6rem, 8vw, 5.5rem);
+      font-weight: 900;
+      letter-spacing: -1px;
+      position: relative;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(239, 68, 68, 0.55);
+      opacity: 0;
+      transform: scale(0.85);
+      animation: logoReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.35s,
+                 glitchShake 3.5s infinite 1.2s;
+    }
+
+    .intro-logo span {
+      background: linear-gradient(90deg, #ef4444, #f97316, #f59e0b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    @keyframes logoReveal {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes glitchShake {
+      0%, 92%, 100% { transform: translate(0); text-shadow: 0 0 30px rgba(239, 68, 68, 0.55); }
+      93% { transform: translate(-3px, 1px); text-shadow: 3px 0 #00ffff, -3px 0 #ff0040; }
+      94% { transform: translate(3px, -2px); text-shadow: -3px 0 #00ffff, 3px 0 #ff0040; }
+      95% { transform: translate(-1px, 2px); }
+      96% { transform: translate(0); }
+    }
+
+    .intro-sub {
+      margin-top: 0.75rem;
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      letter-spacing: 1px;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease forwards 0.75s;
+    }
+
+    .intro-progress-wrap {
+      width: min(340px, 80vw);
+      margin: 2.2rem auto 0;
+    }
+
+    .intro-progress-bar {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .intro-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ef4444, #f97316, #f59e0b);
+      border-radius: 999px;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.8);
+      transition: width 0.08s linear;
+    }
+
+    .intro-percent {
+      margin-top: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    .intro-skip-btn {
+      position: absolute;
+      bottom: 28px;
+      right: 28px;
+      z-index: 3;
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
+    }
+
+    .intro-skip-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    @keyframes fadeSlideDown {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       5. ARKA PLAN CANVAS VE NEON PARLAMALAR
+       ===================================================================== */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.35;
+      animation: floatBlob 14s ease-in-out infinite alternate;
+    }
+
+    .glow-1 {
+      width: 480px;
+      height: 480px;
+      background: rgba(239, 68, 68, 0.45);
+      top: -120px;
+      left: -120px;
+    }
+
+    .glow-2 {
+      width: 520px;
+      height: 520px;
+      background: rgba(59, 130, 246, 0.32);
+      bottom: -140px;
+      right: -140px;
+      animation-delay: -5s;
+    }
+
+    .glow-3 {
+      width: 360px;
+      height: 360px;
+      background: rgba(245, 158, 11, 0.25);
+      top: 45%;
+      left: 55%;
+      animation-delay: -9s;
+    }
+
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(60px, -40px) scale(1.12); }
+      100% { transform: translate(-40px, 50px) scale(0.95); }
+    }
+
+    /* =====================================================================
+       6. ÜST MENÜ (NAVBAR)
+       ===================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(1.25rem, 5vw, 3.5rem);
+      transition: background 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease;
+    }
+
+    .navbar.scrolled {
+      background: rgba(10, 12, 20, 0.82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    body.light-theme .navbar.scrolled {
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1rem;
+      box-shadow: 0 0 18px var(--accent-glow);
+      animation: pulseIcon 3s infinite ease-in-out;
+    }
+
+    @keyframes pulseIcon {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 26px rgba(249, 115, 22, 0.85); }
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      position: relative;
+      transition: color 0.25s ease;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -5px;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.04);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      transition: all 0.25s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .mobile-toggle {
+      display: none;
+    }
+
+    @media (max-width: 820px) {
+      .nav-links {
+        position: fixed;
+        top: var(--nav-height);
+        left: 0;
+        right: 0;
+        background: var(--bg-panel);
+        flex-direction: column;
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        transform: translateY(-130%);
+        opacity: 0;
+        transition: all 0.35s ease;
+      }
+      .nav-links.open {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .mobile-toggle {
+        display: grid;
+      }
+    }
+
+    /* =====================================================================
+       7. HERO (AÇILIŞ) BÖLÜMÜ
+       ===================================================================== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(var(--nav-height) + 3rem) clamp(1.25rem, 5vw, 3.5rem) 4rem;
+      position: relative;
+    }
+
+    .hero-inner {
+      max-width: 1180px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    @media (max-width: 960px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1.4rem;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: liveBlink 1.3s infinite;
+    }
+
+    @keyframes liveBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.4); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 5.5vw, 4.4rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -1.2px;
+      margin-bottom: 1.1rem;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #ef4444, #f97316, #f59e0b, #ef4444);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerText 5s linear infinite;
+    }
+
+    @keyframes shimmerText {
+      to { background-position: 250% center; }
+    }
+
+    .typing-wrap {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      color: var(--text-muted);
+      min-height: 2.2rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1.15em;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blinkCursor 0.8s steps(2) infinite;
+    }
+
+    @keyframes blinkCursor {
+      50% { opacity: 0; }
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero-buttons {
+        justify-content: center;
+      }
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.9rem 1.75rem;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 18px 38px rgba(239, 68, 68, 0.55);
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: skewX(-25deg);
+      animation: btnShine 4s infinite;
+    }
+
+    @keyframes btnShine {
+      0%, 70% { left: -100%; }
+      100% { left: 160%; }
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      max-width: 520px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-stats {
+        margin: 0 auto;
+      }
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.9rem;
+    }
+
+    .stat-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-family: var(--font-mono);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    /* Hero Sağ Taraf 3D Öne Çıkan Kart */
+    .hero-showcase {
+      position: relative;
+      perspective: 1200px;
+    }
+
+    .showcase-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(239, 68, 68, 0.18);
+      transform-style: preserve-3d;
+      animation: floatCard 6s ease-in-out infinite;
+    }
+
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0) rotateY(-4deg) rotateX(2deg); }
+      50% { transform: translateY(-14px) rotateY(4deg) rotateX(-2deg); }
+    }
+
+    .showcase-thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .showcase-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .showcase-card:hover .showcase-thumb img {
+      transform: scale(1.07);
+    }
+
+    .play-overlay-btn {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.55));
+    }
+
+    .play-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+      color: #fff;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      animation: ripplePlay 2s infinite;
+      transition: transform 0.25s ease;
+    }
+
+    .showcase-card:hover .play-circle {
+      transform: scale(1.12);
+    }
+
+    @keyframes ripplePlay {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 22px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .showcase-info {
+      padding: 1.4rem;
+    }
+
+    .showcase-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 0.45rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .showcase-info h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .showcase-info p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       8. KAYAN YAZI ŞERİDİ (MARQUEE)
+       ===================================================================== */
+    .marquee-section {
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.02);
+      padding: 1rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      gap: 2.5rem;
+      animation: marqueeScroll 28s linear infinite;
+    }
+
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    .marquee-item {
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .marquee-item span {
+      color: var(--accent);
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* =====================================================================
+       9. GENEL BÖLÜM DÜZENİ VE SCROLL ANİMASYONLARI
+       ===================================================================== */
+    .section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 5.5rem clamp(1.25rem, 5vw, 2rem);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 3.2rem;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      display: inline-block;
+    }
+
+    .section-title {
+      font-size: clamp(1.9rem, 3.8vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
       font-size: 1rem;
     }
-    .channel-btn {
-      display: inline-block;
-      text-decoration: none;
-      background: #ef4444;
-      color: #ffffff;
-      font-weight: 600;
-      padding: 0.65rem 1.4rem;
+
+    /* Scroll Reveal Efektleri */
+    .reveal {
+      opacity: 0;
+      transform: translateY(36px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.from-left {
+      transform: translateX(-45px);
+    }
+
+    .reveal.from-right {
+      transform: translateX(45px);
+    }
+
+    .reveal.zoom-in {
+      transform: scale(0.9);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+
+    /* =====================================================================
+       10. BÖLÜMLER (VİDEO KARTLARI & ARAMA/FİLTRE)
+       ===================================================================== */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 1.1rem;
       border-radius: 999px;
-      transition: background 0.2s;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.25s ease;
     }
-    .channel-btn:hover {
-      background: #dc2626;
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.35);
     }
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 2rem 1.5rem 3.5rem;
+
+    .search-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 0.55rem 1.15rem;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      min-width: 240px;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .section-title {
-      margin: 0 0 1.25rem;
-      font-size: 1.35rem;
-      border-left: 4px solid #ef4444;
-      padding-left: 0.75rem;
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
     }
-    .grid {
+
+    .video-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 3rem;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.75rem;
     }
-    .card {
-      background: #171a24;
-      border: 1px solid #262b3d;
-      border-radius: 12px;
+
+    .tilt-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      transition: transform 0.2s, border-color 0.2s;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.15s ease-out;
     }
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: #ef4444;
+
+    .tilt-card:hover {
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-lg), 0 0 30px rgba(239, 68, 68, 0.18);
     }
-    .card img {
-      width: 100%;
+
+    .card-thumb {
+      position: relative;
       aspect-ratio: 16 / 9;
-      object-fit: cover;
-      display: block;
+      overflow: hidden;
       background: #000;
     }
-    .card-body {
-      padding: 1.1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      flex: 1;
+
+    .card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
     }
-    .badge {
-      align-self: flex-start;
+
+    .tilt-card:hover .card-thumb img {
+      transform: scale(1.08);
+    }
+
+    .duration-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      font-family: var(--font-mono);
       font-size: 0.75rem;
-      font-weight: 600;
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.15);
-      padding: 0.2rem 0.55rem;
+      padding: 0.2rem 0.5rem;
       border-radius: 6px;
     }
+
+    .card-content {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1;
+    }
+
+    .card-badge {
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+    }
+
+    .card-badge.upcoming {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+    }
+
     .card-title {
-      margin: 0;
-      font-size: 1.05rem;
-      color: #f9fafb;
+      font-size: 1.1rem;
+      line-height: 1.38;
     }
+
     .card-desc {
-      margin: 0;
       font-size: 0.9rem;
-      color: #9ca3af;
+      color: var(--text-muted);
     }
-    .watch-btn {
+
+    .card-actions {
       margin-top: auto;
-      display: inline-block;
+      padding-top: 0.6rem;
+      display: flex;
+      gap: 0.6rem;
+    }
+
+    .btn-watch {
+      flex: 1;
       text-align: center;
-      text-decoration: none;
-      background: #262b3d;
-      color: #ffffff;
-      font-weight: 600;
-      padding: 0.6rem 1rem;
-      border-radius: 8px;
-      transition: background 0.2s;
-    }
-    .watch-btn:hover {
-      background: #ef4444;
-    }
-    .chars {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 0.75rem;
-    }
-    .char {
-      background: #171a24;
-      border: 1px solid #262b3d;
+      padding: 0.65rem 1rem;
       border-radius: 10px;
-      padding: 0.75rem 1rem;
-      font-size: 0.92rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.2s ease, opacity 0.2s ease;
     }
-    .char strong {
-      display: block;
-      color: #f9fafb;
+
+    .btn-watch:hover {
+      transform: translateY(-2px);
+      opacity: 0.95;
     }
-    .char span {
-      color: #9ca3af;
-      font-size: 0.84rem;
-    }
-    footer {
-      text-align: center;
-      padding: 1.5rem;
-      color: #6b7280;
+
+    .btn-yt-link {
+      padding: 0.65rem 0.95rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.04);
       font-size: 0.88rem;
-      border-top: 1px solid #262b3d;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-yt-link:hover {
+      border-color: var(--accent);
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    /* =====================================================================
+       11. 1. BÖLÜM ZAMAN ÇİZELGESİ (TIMELINE)
+       ===================================================================== */
+    .timeline {
+      position: relative;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 1rem 0;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2), var(--accent-3));
+      border-radius: 999px;
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 68px;
+      margin-bottom: 1.5rem;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: var(--bg-dark);
+      border: 4px solid var(--accent);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .timeline-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .timeline-card:hover {
+      transform: translateX(8px);
+      border-color: var(--accent);
+    }
+
+    .timeline-time {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(245, 158, 11, 0.12);
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       12. KARAKTERLER VİTRİNİ
+       ===================================================================== */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .char-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.15rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .char-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(239, 68, 68, 0.16), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .char-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--accent);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .char-card:hover::before {
+      opacity: 1;
+    }
+
+    .char-emoji {
+      font-size: 2.4rem;
+      margin-bottom: 0.65rem;
+      display: inline-block;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .char-card:hover .char-emoji {
+      transform: scale(1.25) rotate(8deg);
+    }
+
+    .char-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .char-role {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       13. VİDEO OYNATICI MODAL PENCERESİ
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(10px);
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 960px;
+      background: var(--bg-panel);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
+      transform: scale(0.92);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-backdrop.open .modal-box {
+      transform: scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.4rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-head h3 {
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding-right: 1rem;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 1.1rem;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: var(--accent);
+    }
+
+    .modal-video-wrap {
+      position: relative;
+      padding-top: 56.25%;
+      background: #000;
+    }
+
+    .modal-video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* =====================================================================
+       14. YUKARI ÇIK BUTONU & FOOTER
+       ===================================================================== */
+    #back-to-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 28px rgba(239, 68, 68, 0.45);
+      opacity: 0;
+      transform: translateY(20px) scale(0.8);
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 900;
+    }
+
+    #back-to-top.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 3rem 1.5rem 2rem;
+      text-align: center;
+    }
+
+    .footer-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .footer-brand {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-note {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    @media (max-width: 600px) {
+      .timeline::before { left: 16px; }
+      .timeline-item { padding-left: 48px; }
+      .timeline-dot { left: 6px; }
+      .timeline-card { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
-<body>
-  <header>
-    <h1>DarkSyntax</h1>
-    <p>Belalı Mahalle animasyon serisi ve en yeni bölümler. API anahtarı olmadan, hızlı ve sade.</p>
-    <a class="channel-btn" href="https://www.youtube.com/watch?v=w441QVk7rug" target="_blank" rel="noopener">
-      Son Bölümü İzle
+<body class="loading">
+  <!-- Üst İlerleme Çubuğu -->
+  <div id="scroll-progress"></div>
+
+  <!-- Özel İmleç -->
+  <div class="cursor-dot" id="cursor-dot"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <!-- Sinematik Animasyonlu Giriş Ekranı (Preloader) -->
+  <div id="intro-overlay" role="dialog" aria-label="Açılış animasyonu">
+    <div class="intro-grid-bg"></div>
+    <div class="intro-orb"></div>
+    <div class="intro-content">
+      <div class="intro-badge">BELALI MAHALLE EVRENİ</div>
+      <div class="intro-logo">DARK<span>SYNTAX</span></div>
+      <p class="intro-sub">Penguen Rezidans yükleniyor, kapıları hazırlayın...</p>
+      <div class="intro-progress-wrap">
+        <div class="intro-progress-bar">
+          <div class="intro-progress-fill" id="intro-progress-fill"></div>
+        </div>
+        <div class="intro-percent" id="intro-percent">0%</div>
+      </div>
+    </div>
+    <button class="intro-skip-btn" id="intro-skip-btn" type="button">Girişi Atla →</button>
+  </div>
+
+  <!-- Hareketli Arka Plan Parçacık Canvas & Neon Parlamalar -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <!-- Üst Menü -->
+  <header class="navbar" id="navbar">
+    <a href="#top" class="nav-brand">
+      <span class="brand-icon">DS</span>
+      <span>DarkSyntax</span>
     </a>
+
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#bolumler">Bölümler</a></li>
+      <li><a href="#zaman-cizelgesi">Zaman Çizelgesi</a></li>
+      <li><a href="#karakterler">Karakterler</a></li>
+      <li><a href="https://www.youtube.com/watch?v=w441QVk7rug" target="_blank" rel="noopener">YouTube</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" title="Tema değiştir" aria-label="Tema değiştir">☀️</button>
+      <button class="icon-btn" id="replay-intro" title="Giriş animasyonunu tekrar oynat" aria-label="Giriş animasyonunu tekrar oynat">🎬</button>
+      <button class="icon-btn mobile-toggle" id="mobile-toggle" title="Menü" aria-label="Menü">☰</button>
+    </div>
   </header>
 
-  <main class="container">
-    <h2 class="section-title">Bölümler</h2>
-    <div id="video-list" class="grid"></div>
+  <!-- Açılış (Hero) Bölümü -->
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="reveal from-left">
+          <div class="hero-pill">
+            <span class="live-dot"></span>
+            1. Bölüm Yayında • Belalı Mahalle
+          </div>
+          <h1>
+            Mahallenin En Çılgın <span class="gradient-text">Animasyon</span> Evreni
+          </h1>
+          <div class="typing-wrap">
+            <span id="typing-text"></span><span class="typing-cursor"></span>
+          </div>
 
-    <h2 class="section-title">Belalı Mahalle Karakterleri</h2>
-    <div class="chars">
-      <div class="char"><strong>😎 Kotan</strong><span>Mafya Babası</span></div>
-      <div class="char"><strong>🩺 Muammer</strong><span>Doktor</span></div>
-      <div class="char"><strong>👮🏿 Seyit</strong><span>Polis</span></div>
-      <div class="char"><strong>🏪 Efe</strong><span>Bakkalcı</span></div>
-      <div class="char"><strong>🦁 Alperen</strong><span>Hayvanat Bahçesi Müdürü</span></div>
-      <div class="char"><strong>🔧 Ahmad</strong><span>Tabelacı</span></div>
-      <div class="char"><strong>🍺 Akdeniz</strong><span>Tekelci</span></div>
-      <div class="char"><strong>🎤 Delikanlı</strong><span>Yayıncı ve Haberci</span></div>
-      <div class="char"><strong>🏗️ Esad</strong><span>Dolandırıcı Müteahhit</span></div>
-      <div class="char"><strong>💪 Eyüp</strong><span>Kozmik Dev</span></div>
-      <div class="char"><strong>⚡ Yasir</strong><span>Kozmik Gezgin</span></div>
+          <div class="hero-buttons">
+            <button class="btn-primary" id="hero-watch-btn" type="button">
+              ▶ 1. Bölümü İzle
+            </button>
+            <a class="btn-secondary" href="#karakterler">
+              👥 Karakterleri Keşfet
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-box">
+              <div class="stat-num" data-target="11">0</div>
+              <div class="stat-label">Efsane Karakter</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" data-target="5">0</div>
+              <div class="stat-label">Dakika Kahkaha</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" data-target="1">0</div>
+              <div class="stat-label">Yayınlanan Bölüm</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-showcase reveal from-right">
+          <div class="showcase-card" id="hero-showcase-card" style="cursor:pointer;">
+            <div class="showcase-thumb">
+              <img src="https://i.ytimg.com/vi/w441QVk7rug/hqdefault.jpg" alt="Belalı Mahalle 1. Bölüm Kapak" />
+              <div class="play-overlay-btn">
+                <div class="play-circle">▶</div>
+              </div>
+            </div>
+            <div class="showcase-info">
+              <span class="showcase-tag">🔥 Öne Çıkan Bölüm</span>
+              <h3>Kotan Baba’ya Ev Diye Penguen Havuzu Sattılar!</h3>
+              <p>Müteahhit Esad lüks rezidans diye hayvanat bahçesini üç farklı kişiye satınca mahallede kıyamet kopuyor.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kayan Yazı Şeridi -->
+    <div class="marquee-section" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-item"><span>●</span> DarkSyntax</div>
+        <div class="marquee-item"><span>●</span> Belalı Mahalle</div>
+        <div class="marquee-item"><span>●</span> Penguen Rezidans</div>
+        <div class="marquee-item"><span>●</span> Kotan Baba</div>
+        <div class="marquee-item"><span>●</span> 2. Bölüm Yakında</div>
+        <div class="marquee-item"><span>●</span> Türkçe Animasyon & Komedi</div>
+        <div class="marquee-item"><span>●</span> DarkSyntax</div>
+        <div class="marquee-item"><span>●</span> Belalı Mahalle</div>
+        <div class="marquee-item"><span>●</span> Penguen Rezidans</div>
+        <div class="marquee-item"><span>●</span> Kotan Baba</div>
+        <div class="marquee-item"><span>●</span> 2. Bölüm Yakında</div>
+        <div class="marquee-item"><span>●</span> Türkçe Animasyon & Komedi</div>
+      </div>
     </div>
+
+    <!-- Bölümler -->
+    <section class="section" id="bolumler">
+      <div class="section-header reveal">
+        <span class="section-kicker">Video Arşivi</span>
+        <h2 class="section-title">Belalı Mahalle Bölümleri</h2>
+        <p class="section-desc">
+          Yeni bölümleri buradan takip edebilir, sayfa içindeki oynatıcıyla doğrudan izleyebilir veya YouTube'da açabilirsin.
+        </p>
+      </div>
+
+      <div class="toolbar reveal">
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all" type="button">Tümü</button>
+          <button class="filter-btn" data-filter="yayinda" type="button">Yayında</button>
+          <button class="filter-btn" data-filter="yakinda" type="button">Yakında</button>
+        </div>
+        <input class="search-input" id="video-search" type="search" placeholder="Bölüm veya konu ara..." />
+      </div>
+
+      <div class="video-grid" id="video-grid"></div>
+    </section>
+
+    <!-- 1. Bölüm Zaman Çizelgesi -->
+    <section class="section" id="zaman-cizelgesi">
+      <div class="section-header reveal">
+        <span class="section-kicker">1. Bölüm Akışı</span>
+        <h2 class="section-title">Penguen Rezidans Olaylar Zinciri</h2>
+        <p class="section-desc">
+          İlk bölümdeki kritik sahnelerin zaman damgaları. Bir satıra tıklayarak videoyu oynatabilirsin.
+        </p>
+      </div>
+
+      <div class="timeline" id="timeline-list"></div>
+    </section>
+
+    <!-- Karakterler -->
+    <section class="section" id="karakterler">
+      <div class="section-header reveal">
+        <span class="section-kicker">Mahalle Kadrosu</span>
+        <h2 class="section-title">Belalı Mahalle Karakterleri</h2>
+        <p class="section-desc">
+          Her birinin kendine has derdi, mesleği ve hikâyesi olan mahalle sakinleriyle tanış.
+        </p>
+      </div>
+
+      <div class="char-grid" id="char-grid"></div>
+    </section>
   </main>
 
+  <!-- Video Oynatıcı Modal -->
+  <div class="modal-backdrop" id="video-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">Video</h3>
+        <button class="modal-close" id="modal-close" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-video-wrap">
+        <iframe id="modal-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yukarı Çık Butonu -->
+  <button id="back-to-top" type="button" aria-label="Yukarı çık">↑</button>
+
+  <!-- Alt Bilgi -->
   <footer>
-    © 2026 DarkSyntax — Tüm yapımlar kurgusaldır ve mizah amacıyla hazırlanmıştır.
+    <div class="footer-inner">
+      <div class="footer-brand">DarkSyntax</div>
+      <p class="footer-note">
+        © 2026 DarkSyntax — Bu yapım tamamen kurgusaldır ve mizah amacıyla hazırlanmıştır.
+      </p>
+      <div class="footer-links">
+        <a href="#top">Başa Dön</a>
+        <a href="#bolumler">Bölümler</a>
+        <a href="#karakterler">Karakterler</a>
+        <a href="https://www.youtube.com/watch?v=w441QVk7rug" target="_blank" rel="noopener">YouTube'da İzle</a>
+      </div>
+    </div>
   </footer>
 
+  <!-- =====================================================================
+       JAVASCRIPT: GİRİŞ ANİMASYONU, PARÇACIKLAR, 3D KARTLAR, MODAL & VERİ
+       ===================================================================== -->
   <script>
-    // Yeni video yüklediğinde bu listenin EN ÜSTÜNE yeni bir blok eklemen yeterli:
+    /* ---------------------------------------------------------------------
+       1. VERİ LİSTESİ (Yeni video eklemek için "videolar" dizisinin en üstüne ekle)
+       --------------------------------------------------------------------- */
     const videolar = [
       {
         id: "w441QVk7rug",
+        durum: "yayinda",
         etiket: "1. Bölüm",
+        sure: "05:06",
         baslik: "Kotan Baba’ya Ev Diye Penguen Havuzu Sattılar! 😂 | Belalı Mahalle 1. Bölüm",
-        aciklama: "Müteahhit Esad lüks rezidans diye hayvanat bahçesini üç farklı kişiye satınca mahalle karışıyor!"
+        aciklama: "Müteahhit Esad, deniz manzaralı diye tanıttığı lüks rezidansı üç kişiye satıyor ama burası aslında hayvanat bahçesi!"
+      },
+      {
+        id: "",
+        durum: "yakinda",
+        etiket: "2. Bölüm (Yakında)",
+        sure: "Yakında",
+        baslik: "Efe’yi Dükkânla Birlikte Sattılar!",
+        aciklama: "Mahallede yeni bir satış krizi kapıda. İlk bölümün sonundaki sürprizin devamı hazırlanıyor."
       }
-      // Örnek yeni video ekleme:
-      // ,{
-      //   id: "YOUTUBE_VIDEO_ID",
-      //   etiket: "2. Bölüm",
-      //   baslik: "Efe’yi Dükkânla Birlikte Sattılar!",
-      //   aciklama: "Yeni bölüm açıklaması buraya."
-      // }
     ];
 
-    const listEl = document.getElementById("video-list");
+    const zamanCizelgesi = [
+      { sure: "00:00", baslik: "Kotan Baba’nın Yeni Evi" },
+      { sure: "00:15", baslik: "Açılış Jeneriği" },
+      { sure: "00:30", baslik: "Esad’ın Büyük Dolandırıcılığı" },
+      { sure: "01:15", baslik: "Ahmad Gerçeği Öğreniyor" },
+      { sure: "02:00", baslik: "Penguen Rezidans Gerçeği" },
+      { sure: "02:50", baslik: "Eyüp ve Yasir Geliyor" },
+      { sure: "03:35", baslik: "Seyit, Esad’ı Yakalıyor" },
+      { sure: "04:20", baslik: "Sonsuz Veresiye Defteri" },
+      { sure: "04:45", baslik: "İkinci Bölüm Sürprizi" }
+    ];
 
-    listEl.innerHTML = videolar.map(v => `
-      <article class="card">
-        <img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="${v.baslik}" loading="lazy" />
-        <div class="card-body">
-          <span class="badge">${v.etiket}</span>
-          <h3 class="card-title">${v.baslik}</h3>
-          <p class="card-desc">${v.aciklama}</p>
-          <a class="watch-btn" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">
-            YouTube'da İzle
-          </a>
+    const karakterler = [
+      { emoji: "😎", ad: "Kotan", rol: "Mafya Babası" },
+      { emoji: "🩺", ad: "Muammer", rol: "Doktor" },
+      { emoji: "👮🏿", ad: "Seyit", rol: "Polis" },
+      { emoji: "🏪", ad: "Efe", rol: "Bakkalcı" },
+      { emoji: "🦁", ad: "Alperen", rol: "Hayvanat Bahçesi Müdürü" },
+      { emoji: "🔧", ad: "Ahmad", rol: "Tabelacı" },
+      { emoji: "🍺", ad: "Akdeniz", rol: "Tekelci" },
+      { emoji: "🎤", ad: "Delikanlı", rol: "Yayıncı ve Haberci" },
+      { emoji: "🏗️", ad: "Esad", rol: "Dolandırıcı Müteahhit" },
+      { emoji: "💪", ad: "Eyüp", rol: "Kozmik Dev" },
+      { emoji: "⚡", ad: "Yasir", rol: "Kozmik Gezgin" }
+    ];
+
+    /* ---------------------------------------------------------------------
+       2. SİNEMATİK GİRİŞ ANİMASYONU (PRELOADER)
+       --------------------------------------------------------------------- */
+    const introOverlay = document.getElementById("intro-overlay");
+    const introFill = document.getElementById("intro-progress-fill");
+    const introPercent = document.getElementById("intro-percent");
+    const introSkipBtn = document.getElementById("intro-skip-btn");
+    const replayIntroBtn = document.getElementById("replay-intro");
+
+    let introTimer = null;
+
+    function finishIntro() {
+      if (introTimer) {
+        clearInterval(introTimer);
+        introTimer = null;
+      }
+      introFill.style.width = "100%";
+      introPercent.textContent = "100%";
+      setTimeout(() => {
+        introOverlay.classList.add("hide");
+        document.body.classList.remove("loading");
+        startCounters();
+      }, 220);
+    }
+
+    function runIntro() {
+      let progress = 0;
+      document.body.classList.add("loading");
+      introOverlay.classList.remove("hide");
+      introFill.style.width = "0%";
+      introPercent.textContent = "0%";
+
+      if (introTimer) clearInterval(introTimer);
+      introTimer = setInterval(() => {
+        progress += Math.floor(Math.random() * 8) + 4;
+        if (progress >= 100) {
+          progress = 100;
+          finishIntro();
+          return;
+        }
+        introFill.style.width = progress + "%";
+        introPercent.textContent = progress + "%";
+      }, 85);
+    }
+
+    introSkipBtn.addEventListener("click", finishIntro);
+    replayIntroBtn.addEventListener("click", runIntro);
+    window.addEventListener("load", runIntro);
+
+    /* ---------------------------------------------------------------------
+       3. HAREKETLİ ARKA PLAN PARÇACIK AĞI (CANVAS)
+       --------------------------------------------------------------------- */
+    const canvas = document.getElementById("bg-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    const mouse = { x: null, y: null, radius: 130 };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener("mousemove", (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2.2 + 0.8;
+        this.vx = (Math.random() - 0.5) * 0.55;
+        this.vy = (Math.random() - 0.5) * 0.55;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = this.x - mouse.x;
+          const dy = this.y - mouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < mouse.radius) {
+            const force = (mouse.radius - dist) / mouse.radius;
+            this.x += (dx / dist) * force * 2.2;
+            this.y += (dy / dist) * force * 2.2;
+          }
+        }
+      }
+      draw() {
+        ctx.fillStyle = "rgba(239, 68, 68, 0.55)";
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      const count = Math.min(80, Math.floor((canvas.width * canvas.height) / 18000));
+      particles = Array.from({ length: count }, () => new Particle());
+    }
+    initParticles();
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 115) {
+            ctx.strokeStyle = `rgba(239, 68, 68, ${0.16 * (1 - dist / 115)})`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateCanvas);
+    }
+    animateCanvas();
+
+    /* ---------------------------------------------------------------------
+       4. ÖZEL İMLEÇ (CUSTOM CURSOR)
+       --------------------------------------------------------------------- */
+    const dot = document.getElementById("cursor-dot");
+    const ring = document.getElementById("cursor-ring");
+    let rx = 0, ry = 0, tx = 0, ty = 0;
+
+    window.addEventListener("mousemove", (e) => {
+      tx = e.clientX;
+      ty = e.clientY;
+      dot.style.opacity = "1";
+      ring.style.opacity = "1";
+      dot.style.left = tx + "px";
+      dot.style.top = ty + "px";
+    });
+
+    function animateCursor() {
+      rx += (tx - rx) * 0.16;
+      ry += (ty - ry) * 0.16;
+      ring.style.left = rx + "px";
+      ring.style.top = ry + "px";
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    document.addEventListener("mouseover", (e) => {
+      if (e.target.closest("a, button, .tilt-card, .char-card, .timeline-card")) {
+        ring.classList.add("hovered");
+      } else {
+        ring.classList.remove("hovered");
+      }
+    });
+
+    /* ---------------------------------------------------------------------
+       5. YAZI YAZMA (TYPEWRITER) EFEKTİ
+       --------------------------------------------------------------------- */
+    const phrases = [
+      "Kotan Baba’ya ev diye penguen havuzu sattılar!",
+      "Yeni bölümler, karakterler ve tüm sürprizler tek yerde.",
+      "Tamamen kurgusal, bol kahkahalı mahalle komedisi."
+    ];
+    const typingEl = document.getElementById("typing-text");
+    let pIdx = 0, cIdx = 0, deleting = false;
+
+    function typeLoop() {
+      const current = phrases[pIdx];
+      if (!deleting) {
+        typingEl.textContent = current.slice(0, ++cIdx);
+        if (cIdx === current.length) {
+          deleting = true;
+          setTimeout(typeLoop, 1800);
+          return;
+        }
+      } else {
+        typingEl.textContent = current.slice(0, --cIdx);
+        if (cIdx === 0) {
+          deleting = false;
+          pIdx = (pIdx + 1) % phrases.length;
+        }
+      }
+      setTimeout(typeLoop, deleting ? 32 : 55);
+    }
+    typeLoop();
+
+    /* ---------------------------------------------------------------------
+       6. SAYAÇ ANİMASYONU
+       --------------------------------------------------------------------- */
+    let countersStarted = false;
+    function startCounters() {
+      if (countersStarted) return;
+      countersStarted = true;
+      document.querySelectorAll(".stat-num").forEach((el) => {
+        const target = Number(el.dataset.target);
+        let current = 0;
+        const step = Math.max(1, Math.ceil(target / 20));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            el.textContent = target;
+            clearInterval(timer);
+          } else {
+            el.textContent = current;
+          }
+        }, 55);
+      });
+    }
+
+    /* ---------------------------------------------------------------------
+       7. VİDEO KARTLARI, FİLTRELEME VE 3D EĞİLME (TILT)
+       --------------------------------------------------------------------- */
+    const videoGrid = document.getElementById("video-grid");
+    const searchInput = document.getElementById("video-search");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    let activeFilter = "all";
+
+    function renderVideos() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = videolar.filter((v) => {
+        const matchFilter = activeFilter === "all" || v.durum === activeFilter;
+        const matchQuery = v.baslik.toLowerCase().includes(query) || v.aciklama.toLowerCase().includes(query);
+        return matchFilter && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        videoGrid.innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1; text-align:center;">Aramana uygun bölüm bulunamadı.</p>`;
+        return;
+      }
+
+      videoGrid.innerHTML = filtered.map((v) => {
+        const thumb = v.id
+          ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`
+          : `https://placehold.co/640x360/151928/f59e0b?text=2.+Bolum+Yakinda`;
+        const isUpcoming = v.durum === "yakinda";
+
+        return `
+          <article class="tilt-card reveal visible">
+            <div class="card-thumb">
+              <img src="${thumb}" alt="${v.baslik}" loading="lazy" />
+              <span class="duration-badge">${v.sure}</span>
+            </div>
+            <div class="card-content">
+              <span class="card-badge ${isUpcoming ? "upcoming" : ""}">${v.etiket}</span>
+              <h3 class="card-title">${v.baslik}</h3>
+              <p class="card-desc">${v.aciklama}</p>
+              <div class="card-actions">
+                ${
+                  isUpcoming
+                    ? `<span class="btn-yt-link" style="flex:1; text-align:center; opacity:0.75;">Hazırlanıyor...</span>`
+                    : `<button class="btn-watch" type="button" data-video-id="${v.id}" data-video-title="${v.baslik}">▶ Burada İzle</button>
+                       <a class="btn-yt-link" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">YouTube</a>`
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      attachTiltEffect();
+    }
+
+    function attachTiltEffect() {
+      document.querySelectorAll(".tilt-card").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y - rect.height / 2) / rect.height) * -8;
+          const ry = ((x - rect.width / 2) / rect.width) * 8;
+          card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = "";
+        });
+      });
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderVideos();
+      });
+    });
+
+    searchInput.addEventListener("input", renderVideos);
+    renderVideos();
+
+    /* ---------------------------------------------------------------------
+       8. ZAMAN ÇİZELGESİ VE KARAKTERLERİ OLUŞTUR
+       --------------------------------------------------------------------- */
+    document.getElementById("timeline-list").innerHTML = zamanCizelgesi.map((item) => `
+      <div class="timeline-item reveal">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card" style="cursor:pointer;" data-video-id="w441QVk7rug" data-video-title="${item.sure} — ${item.baslik}">
+          <strong>${item.baslik}</strong>
+          <span class="timeline-time">${item.sure}</span>
         </div>
-      </article>
+      </div>
     `).join("");
+
+    document.getElementById("char-grid").innerHTML = karakterler.map((k, idx) => `
+      <div class="char-card reveal" style="transition-delay:${Math.min(idx * 45, 360)}ms;">
+        <div class="char-emoji">${k.emoji}</div>
+        <div class="char-name">${k.ad}</div>
+        <div class="char-role">${k.rol}</div>
+      </div>
+    `).join("");
+
+    /* ---------------------------------------------------------------------
+       9. VİDEO MODAL PENCERESİ
+       --------------------------------------------------------------------- */
+    const modal = document.getElementById("video-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalIframe = document.getElementById("modal-iframe");
+    const modalClose = document.getElementById("modal-close");
+
+    function openVideoModal(videoId, title) {
+      if (!videoId) return;
+      modalTitle.textContent = title;
+      modalIframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+      modal.classList.add("open");
+    }
+
+    function closeVideoModal() {
+      modal.classList.remove("open");
+      modalIframe.src = "";
+    }
+
+    document.addEventListener("click", (e) => {
+      const trigger = e.target.closest("[data-video-id]");
+      if (trigger) {
+        openVideoModal(trigger.dataset.videoId, trigger.dataset.videoTitle || "DarkSyntax");
+      }
+    });
+
+    document.getElementById("hero-watch-btn").addEventListener("click", () => {
+      openVideoModal("w441QVk7rug", "Kotan Baba’ya Ev Diye Penguen Havuzu Sattılar! | Belalı Mahalle 1. Bölüm");
+    });
+
+    document.getElementById("hero-showcase-card").addEventListener("click", () => {
+      openVideoModal("w441QVk7rug", "Kotan Baba’ya Ev Diye Penguen Havuzu Sattılar! | Belalı Mahalle 1. Bölüm");
+    });
+
+    modalClose.addEventListener("click", closeVideoModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeVideoModal();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeVideoModal();
+    });
+
+    /* ---------------------------------------------------------------------
+       10. KAYDIRMA ANİMASYONLARI, NAVBAR, İLERLEME ÇUBUĞU & YUKARI ÇIK
+       --------------------------------------------------------------------- */
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+          }
+        });
+      },
+      { threshold: 0.14 }
+    );
+
+    document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+    const navbar = document.getElementById("navbar");
+    const scrollProgress = document.getElementById("scroll-progress");
+    const backToTop = document.getElementById("back-to-top");
+
+    window.addEventListener("scroll", () => {
+      const scrollY = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
+
+      scrollProgress.style.width = percent + "%";
+      navbar.classList.toggle("scrolled", scrollY > 40);
+      backToTop.classList.toggle("show", scrollY > 420);
+    });
+
+    backToTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    /* ---------------------------------------------------------------------
+       11. TEMA DEĞİŞTİRME VE MOBİL MENÜ
+       --------------------------------------------------------------------- */
+    const themeToggle = document.getElementById("theme-toggle");
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("light-theme");
+      themeToggle.textContent = document.body.classList.contains("light-theme") ? "🌙" : "☀️";
+    });
+
+    const mobileToggle = document.getElementById("mobile-toggle");
+    const navLinks = document.getElementById("nav-links");
+    mobileToggle.addEventListener("click", () => {
+      navLinks.classList.toggle("open");
+    });
+    navLinks.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => navLinks.classList.remove("open"));
+    });
   </script>
 </body>
 </html>
